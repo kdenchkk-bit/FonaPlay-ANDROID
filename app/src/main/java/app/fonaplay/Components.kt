@@ -22,10 +22,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -69,7 +71,7 @@ fun Equalizer(playing: Boolean, color: Color, modifier: Modifier = Modifier) {
     }
     Row(modifier.height(16.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
         hs.forEach { h ->
-            Box(Modifier.width(3.dp).height(16.dp * (if (playing) h.value else 0.25f)).clip(RoundedCornerShape(2.dp)).background(color))
+            Box(Modifier.width(3.dp).height((if (playing) h.value else 0.25f) * 16.dp).clip(RoundedCornerShape(2.dp)).background(color))
         }
     }
 }
@@ -100,6 +102,9 @@ fun TrackRow(t: Track, onClick: () -> Unit, inPlaylist: String? = null) {
             Text("${t.artist} · ${sourceName(t.source)}", maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        val dl = Offline.progress[t.key]
+        if (dl != null) CircularProgressIndicator(progress = { dl }, modifier = Modifier.size(18.dp), color = pal.a1, strokeWidth = 2.dp)
+        else if (Offline.has(t)) Icon(Icons.Rounded.DownloadDone, null, tint = pal.a1, modifier = Modifier.size(18.dp))
         val fav = Repo.isFav(t)
         IconButton(onClick = { Repo.toggleFav(t) }) {
             Icon(if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, null, tint = if (fav) pal.a2 else Color.Gray)
@@ -118,6 +123,11 @@ fun TrackMenu(t: Track, inPlaylist: String?) {
         IconButton(onClick = { open = true }) { Icon(Icons.Rounded.MoreVert, null, tint = Color.Gray) }
         DropdownMenu(open, { open = false }) {
             DropdownMenuItem(text = { Text("Играть следом") }, onClick = { open = false; Pl.playNext(t) })
+            if (t.source != "local") {
+                val has = Offline.has(t)
+                DropdownMenuItem(text = { Text(if (has) "Удалить загрузку" else "Скачать для офлайн") },
+                    onClick = { open = false; if (has) Offline.delete(t) else Offline.start(t) })
+            }
             DropdownMenuItem(text = { Text("Добавить в плейлист") }, onClick = { open = false; pick = true })
             if (inPlaylist != null) DropdownMenuItem(text = { Text("Убрать из плейлиста") },
                 onClick = { open = false; Repo.removeFromPlaylist(inPlaylist, t) })

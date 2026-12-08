@@ -33,7 +33,7 @@ object Repo {
     val favorites = mutableStateListOf<Track>()
     val playlists = mutableStateListOf<PL>()
     val history = mutableStateListOf<Track>()
-    var theme by mutableStateOf("neon")
+    var theme by mutableStateOf("ocean")
     var yLogin by mutableStateOf("")
     var scProfile by mutableStateOf("")
     var toast by mutableStateOf<String?>(null)
@@ -45,6 +45,7 @@ object Repo {
     fun init(c: Context) {
         app = c.applicationContext
         store = Store(app)
+        Offline.init()
         val last = store.data.optString("last")
         store.all().firstOrNull { it.id == last && !it.hasPw }?.let { open(it) }
     }
@@ -60,7 +61,7 @@ object Repo {
         cfg.optJSONArray("playlists")?.objs()?.forEach { p ->
             playlists.add(PL(p.optString("name"), p.optJSONArray("tracks")?.objs()?.map(Track::from).orEmpty()))
         }
-        theme = cfg.optString("theme", "neon").takeIf { Pals.containsKey(it) } ?: "neon"
+        theme = cfg.optString("theme", "ocean").takeIf { Pals.containsKey(it) } ?: "ocean"
         scProfile = cfg.optString("sc_profile")
         yLogin = cfg.optString("yandex_login")
         val tk = cfg.optString("yandex_token")

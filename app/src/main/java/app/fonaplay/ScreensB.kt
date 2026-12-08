@@ -25,6 +25,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -343,7 +344,7 @@ fun ProfileScreen() {
         }
 
         Card("Тема") {
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Pals.forEach { (k, p) ->
                     Box(Modifier.size(44.dp).clip(CircleShape).background(Brush.linearGradient(listOf(p.a1, p.a2)))
                         .border(if (Repo.theme == k) 3.dp else 0.dp, Color.White, CircleShape)
@@ -353,6 +354,12 @@ fun ProfileScreen() {
         }
 
         Card("Аналитика") { StatsBlock() }
+
+        Card("Загрузки") {
+            Text("Скачано: ${Offline.tracks.size} · ${"%.1f".format(Offline.sizeBytes() / 1048576.0)} МБ", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Скачанные треки играют без интернета. Скачать: меню ⋮ у трека или кнопка «Скачать» в списке.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedButton({ Offline.clear() }, Modifier.fillMaxWidth(), enabled = Offline.tracks.isNotEmpty()) { Text("Удалить все загрузки") }
+        }
 
         Card("Перенос аккаунта") {
             Text("Файл аккаунта совместим с ПК-версией: плейлисты, избранное и статистика переносятся в обе стороны. Токены в файл не попадают.",
@@ -374,7 +381,7 @@ fun ProfileScreen() {
 @Composable
 fun Card(title: String, content: @Composable () -> Unit) {
     val pal = LocalPal.current
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(pal.card).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(pal.card).border(1.dp, pal.border, RoundedCornerShape(22.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         content()
     }

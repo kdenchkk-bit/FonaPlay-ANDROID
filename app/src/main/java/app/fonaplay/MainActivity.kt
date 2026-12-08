@@ -94,6 +94,7 @@ fun Shell() {
     Box(Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = Color.Transparent,
+            contentColor = Color.White,
             bottomBar = {
                 Column {
                     AnimatedVisibility(Pl.current != null, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {

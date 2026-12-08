@@ -72,6 +72,8 @@ class StreamResolver : ResolvingDataSource.Resolver {
         val source = u.host.orEmpty()
         val id = u.lastPathSegment.orEmpty()
         val key = "$source:$id"
+        val off = Offline.fileFor(key)
+        if (off.exists()) return dataSpec.buildUpon().setUri(Uri.fromFile(off)).build()
         val ttl = if (source == "yandex") 200_000L else 800_000L
         val hit = synchronized(cache) { cache[key] }
         val url = if (hit != null && System.currentTimeMillis() - hit.second < ttl) hit.first else {

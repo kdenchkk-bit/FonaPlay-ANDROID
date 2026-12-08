@@ -35,6 +35,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Link
@@ -210,13 +211,24 @@ fun TrackListView(title: String, tracks: List<Track>, onBack: () -> Unit, plName
             Text(title, Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             if (plName != null) IconButton({ Repo.deletePlaylist(plName); onBack() }) { Icon(Icons.Rounded.Delete, null, tint = Color.Gray) }
         }
-        Row(
-            Modifier.padding(vertical = 8.dp).clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(pal.a1, pal.a2)))
-                .clickable { Pl.play(tracks, 0) }.padding(horizontal = 18.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Rounded.PlayArrow, null, tint = Color.White)
-            Text("Слушать · ${tracks.size}", color = Color.White, fontWeight = FontWeight.Medium)
+        Row(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(pal.a1, pal.a2)))
+                    .clickable { Pl.play(tracks, 0) }.padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.PlayArrow, null, tint = Color.White)
+                Text("Слушать · ${tracks.size}", color = Color.White, fontWeight = FontWeight.Medium)
+            }
+            Row(
+                Modifier.clip(RoundedCornerShape(50)).background(pal.card).clickable { Offline.startAll(tracks) }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Download, null, tint = pal.a1)
+                Spacer(Modifier.width(6.dp))
+                Text("Скачать", fontWeight = FontWeight.Medium)
+            }
         }
         LazyColumn(Modifier.fillMaxSize()) { itemsIndexed(tracks) { i, t -> TrackRow(t, { Pl.play(tracks, i) }, plName) } }
     }
@@ -261,7 +273,7 @@ fun LibraryScreen() {
     Column(Modifier.fillMaxSize()) {
         Title("Библиотека", Modifier.padding(16.dp, 8.dp))
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val names = listOf("Любимые", "Плейлисты", "Яндекс", "SoundCloud", "Устройство")
+            val names = listOf("Любимые", "Плейлисты", "Яндекс", "SoundCloud", "Устройство", "Скачано")
             items(names.size) { i -> FilterChip(tab == i, { tab = i }, label = { Text(names[i]) }) }
         }
         Spacer(Modifier.height(8.dp))
@@ -290,6 +302,11 @@ fun LibraryScreen() {
                 3 -> if (Repo.scProfile.isBlank()) Empty("Укажи профиль SoundCloud: Профиль → Сервисы")
                 else LazyColumn(contentPadding = PaddingValues(16.dp)) {
                     item { ListRow("Лайки SoundCloud", Repo.scProfile) { load("Лайки SoundCloud") { SoundCloud.userLikes(Repo.scProfile, 200) } } }
+                }
+                5 -> if (Offline.tracks.isEmpty()) Empty("Пока ничего не скачано.\nМеню ⋮ у трека → «Скачать для офлайн»")
+                else LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp)) {
+                    val off = Offline.tracks.toList()
+                    itemsIndexed(off) { i, t -> TrackRow(t, { Pl.play(off, i) }) }
                 }
                 else -> { val l = local
                     if (l == null) Empty("Нужен доступ к музыке на устройстве")
