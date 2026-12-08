@@ -69,7 +69,7 @@ fun Equalizer(playing: Boolean, color: Color, modifier: Modifier = Modifier) {
     }
     Row(modifier.height(16.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
         hs.forEach { h ->
-            Box(Modifier.width(3.dp).height((if (playing) h.value else 0.25f) * 16.dp).clip(RoundedCornerShape(2.dp)).background(color))
+            Box(Modifier.width(3.dp).height(16.dp * (if (playing) h.value else 0.25f)).clip(RoundedCornerShape(2.dp)).background(color))
         }
     }
 }
